@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Learning Sprint prototype</title>
+<meta name="claude:search" content="A clickable prototype of a 4-week workplace learning pilot. A pre-filled pilot log of 8 sample people feeds a live results dashboard with goal checks, weekly activity chart and a Play 4 weeks demo; separate employee, manager and HR views show the daily challenge, streak, sprint pass and monthly summary. Black, white and grey interface with sample data.">
+<style>
+:root{--ink:#141414;--g1:#424242;--g2:#717171;--g3:#A0A0A0;--g4:#CFCFCF;--g5:#E6E6E6;--bg:#F6F6F6;--card:#fff;--good:#1E7B4B;--warn:#B26A00;--bad:#B3261E;
+--f:"Gi Sans Text","Helvetica Neue",Arial,sans-serif;}
+/* layout: dark top bar, tab row, one centred column of cards */
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f);font-size:16px;line-height:1.45;color-scheme:light}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+button{font:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--ink);color:#fff;padding:18px 20px}
+.wrap{max-width:1040px;margin:0 auto;padding:0 16px}
+header .wrap{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:0}
+h1{font-size:22px;margin:0;font-weight:600}
+.sub{color:var(--g4);font-size:14px}
+.tag{border:1px solid var(--g3);color:#fff;border-radius:999px;padding:4px 12px;font-size:13px}
+nav{background:#fff;border-bottom:1px solid var(--g5)}
+nav .wrap{display:flex;gap:4px;flex-wrap:wrap}
+.tab{background:none;border:0;border-bottom:3px solid transparent;padding:14px 16px;color:var(--g2);font-weight:600}
+.tab[aria-selected=true]{color:var(--ink);border-color:var(--ink)}
+main{padding:20px 0 48px}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.card{background:var(--card);border:1px solid var(--g5);border-radius:10px;padding:18px;min-width:0}
+.card h2{font-size:17px;margin:0 0 10px}
+.wide{grid-column:1/-1}
+.cover{background:var(--ink);color:#fff;border-radius:10px;padding:14px 18px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.weeks{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.wk{border:1px solid var(--g4);background:#fff;border-radius:8px;padding:8px 14px;font-weight:600;color:var(--g1)}
+.wk[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.tracks{display:grid;gap:8px}
+.opt{width:100%;text-align:left;background:#fff;border:1.5px solid var(--g4);border-radius:8px;padding:12px 14px;color:var(--ink)}
+.opt:hover{border-color:var(--ink)}
+.opt[aria-pressed=true]{border-color:var(--ink);background:var(--g5)}
+.opt.right{border-color:var(--good);background:#E8F4EC}
+.opt.wrong{border-color:var(--warn);background:#FBF1E0}
+.opt[disabled]{cursor:default}
+.btn{background:var(--ink);color:#fff;border:0;border-radius:8px;padding:11px 18px;font-weight:600}
+.btn.ghost{background:#fff;color:var(--ink);border:1.5px solid var(--ink)}
+.btn[disabled]{background:var(--g4);color:var(--g2);cursor:default;border-color:var(--g4)}
+.q{font-size:18px;font-weight:600;margin:0 0 12px}
+.fb{margin-top:12px;padding:12px 14px;border-radius:8px;background:var(--g5);font-size:15px}
+.big{font-size:44px;font-weight:700;line-height:1}
+.days{display:flex;gap:8px;margin:12px 0}
+.d{flex:1;text-align:center;font-size:12px;color:var(--g2)}
+.dot{width:100%;aspect-ratio:1;max-width:44px;margin:0 auto 4px;border-radius:50%;border:2px solid var(--g4);display:grid;place-items:center;font-weight:700}
+.dot.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.dot.today{border-color:var(--ink)}
+.bar{height:14px;border-radius:7px;background:var(--g5);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ink)}
+.bar.light i{background:var(--g3)}
+.row{display:flex;justify-content:space-between;gap:8px;font-size:14px;margin:10px 0 4px}
+.chip{display:inline-block;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:600;background:var(--g5);color:var(--g1)}
+.chip.good{background:#E8F4EC;color:var(--good)}
+.chip.warn{background:#FBF1E0;color:var(--warn)}
+.chip.bad{background:#FBE9E7;color:var(--bad)}
+.note{font-size:13px;color:var(--g2)}
+.stack{display:grid;gap:10px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--g5)}
+th{color:var(--g2);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+td.c,th.c{text-align:center}
+.scroll{overflow-x:auto}
+.cell{display:inline-block;width:18px;height:18px;border-radius:4px;background:var(--g5)}
+.cell.on{background:var(--ink)}
+.kpis{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.kpi{background:#fff;border:1px solid var(--g5);border-radius:10px;padding:14px}
+.kpi .n{font-size:32px;font-weight:700}
+.chart{display:flex;align-items:flex-end;gap:18px;height:190px;border-bottom:2px solid var(--ink);padding:0 8px;position:relative}
+.col{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%}
+.col i{width:100%;max-width:70px;background:var(--ink);border-radius:4px 4px 0 0;transition:height .5s}
+.col span{font-size:13px;font-weight:700;margin-bottom:4px}
+.axis{display:flex;gap:18px;padding:6px 8px 0}
+.axis div{flex:1;text-align:center;font-size:13px;color:var(--g2)}
+.target{position:absolute;left:0;right:0;border-top:2px dashed var(--g2)}
+.target em{position:absolute;right:0;top:-20px;font-size:12px;color:var(--g2);font-style:normal}
+textarea{width:100%;font:inherit;border:1.5px solid var(--g4);border-radius:8px;padding:10px;min-height:84px}
+.cert{border:2px solid var(--ink);border-radius:10px;padding:18px;text-align:center}
+</style>
+<style>
+.steps{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.step{display:flex;gap:8px;align-items:center;font-size:14px;font-weight:600}
+.step b{width:26px;height:26px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-size:13px}
+.arrow{color:var(--g3)}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.verdict{border-radius:10px;padding:16px 18px;border:2px solid var(--ink);display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.verdict.pass{background:#E8F4EC;border-color:var(--good)}
+.verdict.part{background:#FBF1E0;border-color:var(--warn)}
+.verdict.fail{background:#FBE9E7;border-color:var(--bad)}
+.verdict .t{font-size:20px;font-weight:700}
+.sig{display:grid;gap:8px;margin-top:6px}
+.sig div{display:flex;gap:10px;align-items:center;font-size:15px}
+.num{width:54px;font:inherit;padding:6px;border:1.5px solid var(--g4);border-radius:6px;text-align:center}
+.inp td{padding:5px 6px}
+.heat{display:inline-grid;place-items:center;width:38px;height:32px;border-radius:6px;font-weight:700;font-size:14px}
+.narr{background:var(--ink);color:#fff;border-radius:10px;padding:14px 18px;min-height:64px}
+.narr b{display:block;font-size:13px;color:var(--g4);margin-bottom:2px;text-transform:uppercase;letter-spacing:.04em}
+.set{display:flex;gap:18px;flex-wrap:wrap;align-items:center;margin-top:12px;font-size:14px}
+.set label{display:flex;gap:8px;align-items:center}
+.delta{font-weight:700}
+</style>
+
+<header><div class="wrap">
+  <div><h1>Learning Sprint</h1><div class="sub">4-week pilot for busy teams · works inside Teams or Slack plus Forms</div></div>
+  <span class="tag">Prototype · sample data</span>
+</div></header>
+<nav><div class="wrap" role="tablist" aria-label="Views">
+  <button class="tab" role="tab" id="t-dash" aria-selected="true" data-v="dash">Pilot dashboard</button>
+  <button class="tab" role="tab" id="t-emp" aria-selected="false" data-v="emp">Employee</button>
+  <button class="tab" role="tab" id="t-mgr" aria-selected="false" data-v="mgr">Manager</button>
+  <button class="tab" role="tab" id="t-hr" aria-selected="false" data-v="hr">HR summary</button>
+</div></nav>
+
+<main><div class="wrap">
+
+<section id="v-dash">
+  <div class="card">
+    <div class="steps"><span class="step"><b>1</b> Pilot log (inputs)</span><span class="arrow">→</span><span class="step"><b>2</b> Dashboard (output)</span><span class="arrow">→</span><span class="step"><b>3</b> Did the pilot work?</span></div>
+    <p class="note" style="margin:10px 0 0">The log below holds sample answers for 8 people over 4 weeks. Change any number and the results update at once. Press Play to watch the pilot run week by week.</p>
+    <div class="toolbar">
+      <button class="btn" id="play">▶ Play 4 weeks</button>
+      <button class="btn ghost" id="reset">Reset sample data</button>
+      <button class="btn ghost" id="clear">Clear all</button>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:16px">
+    <h2>Step 1 · Pilot log: challenges finished each week (0 to 5)</h2>
+    <div class="scroll"><table class="inp" id="inp"></table></div>
+    <div class="set">
+      <label>Counts as active at <select id="thr" aria-label="Challenges needed per week to count as active"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option></select> or more challenges a week</label>
+      <label><input type="checkbox" id="cover" checked> Learning cover note signed</label>
+      <label><input type="checkbox" id="nodip" checked> Managers say delivery was not hurt</label>
+    </div>
+  </div>
+
+  <h2 style="font-size:17px;margin:22px 0 10px">Step 2 · Dashboard</h2>
+  <div class="narr" id="narr" aria-live="polite"></div>
+  <div class="kpis" id="kpisD" style="margin-top:12px"></div>
+  <div class="grid" style="margin-top:16px">
+    <div class="card"><h2>People active each week</h2><div class="chart" id="chartD"></div><div class="axis" id="axisD"></div><p class="note" id="goalNote"></p></div>
+    <div class="card"><h2>Me vs last week</h2><div class="scroll"><table id="heat"></table></div><p class="note">No rankings. Each person compares only with their own last week.</p></div>
+  </div>
+
+  <h2 style="font-size:17px;margin:22px 0 10px">Step 3 · Did the pilot work?</h2>
+  <div class="verdict" id="verdict"></div>
+  <p class="note" id="insight"></p>
+</section>
+
+<section id="v-emp" hidden>
+  <div class="weeks" id="weeks" role="group" aria-label="Pilot week"></div>
+  <div class="cover" id="cover2"></div>
+  <div class="grid" style="margin-top:16px">
+    <div class="card" id="pick"></div>
+    <div class="card" id="today"></div>
+    <div class="card" id="streak"></div>
+    <div class="card" id="weekly"></div>
+    <div class="card wide" id="extra"></div>
+  </div>
+  <p class="note">You are viewing a sample employee, a QA tester. Answers you give here appear in the HR auto-log. Daily scenarios are examples written for the prototype.</p>
+</section>
+
+<section id="v-mgr" hidden>
+  <div class="grid">
+    <div class="card"><h2>Learning cover note</h2>
+      <p style="margin:0 0 10px">“This team protects 30 minutes a week for learning during the 4-week pilot. It can be moved, not cancelled. Delivery targets are not marked down for it.”</p>
+      <span class="chip good">Signed by manager and leader</span></div>
+    <div class="card"><h2>Team streak</h2><div class="big">9</div><div class="note">days in a row as a team (sample)</div>
+      <div class="bar" style="margin-top:12px"><i style="width:60%"></i></div><div class="note" style="margin-top:6px">Goal: 15 days</div></div>
+    <div class="card wide"><h2>Your team of 8</h2><div class="scroll"><table id="team"></table></div>
+      <p class="note">Dark = active that week. It reads from the pilot log on the dashboard tab.</p></div>
+    <div class="card"><h2>2-minute shout-out</h2>
+      <div class="stack"><label for="who" class="note">Who do you want to name in Monday's team call?</label>
+      <select id="who" style="font:inherit;padding:10px;border-radius:8px;border:1.5px solid var(--g4)"></select>
+      <textarea id="why" aria-label="What did they learn or use?" placeholder="What did they learn or use at work?"></textarea>
+      <button class="btn" id="shout">Add to the call agenda</button><div id="shoutOut" class="fb" hidden></div></div></div>
+    <div class="card"><h2>Week 4: skill used at work?</h2><div class="stack" id="applied"></div>
+      <p class="note">Your tick changes the dashboard and the HR summary.</p></div>
+  </div>
+</section>
+
+<section id="v-hr" hidden>
+  <div class="kpis" id="kpisH"></div>
+  <div class="grid" style="margin-top:16px">
+    <div class="card"><h2>Monthly summary for the manager</h2>
+      <textarea id="sum" aria-label="Summary text" readonly style="min-height:210px"></textarea>
+      <div style="margin-top:10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button class="btn ghost" id="copy">Copy summary</button><span class="note" id="copied"></span></div></div>
+    <div class="card"><h2>Auto-log</h2>
+      <p class="note" style="margin-top:0">Every answer is saved by the form. Nobody uploads a certificate.</p>
+      <div class="scroll" style="max-height:260px;overflow-y:auto"><table id="log"><thead><tr><th>Time</th><th>Person</th><th>Track</th><th>Result</th></tr></thead><tbody></tbody></table></div></div>
+  </div>
+</section>
+
+</div></main>
+
+<script>
+(function(){
+var TRACKS={
+ edge:{name:"Edge case spotting",sc:[
+  {q:"A login form accepts an email. Which test finds the most risk first?",o:[["Email with a plus sign and 300 characters",1,"Long and unusual inputs break forms most often."],["A normal email",0,"This is the happy path. It rarely finds new bugs."],["An email in capital letters",0,"Useful, but a smaller risk."]]},
+  {q:"A date field takes 1 to 31. Which value do you try first?",o:[["0 and 32",1,"Values just outside the limit are where bugs sit."],["15",0,"A safe middle value."],["10",0,"A safe value."]]},
+  {q:"A user uploads a photo. What is the best edge case?",o:[["A 0 KB file with a .jpg name",1,"Empty or fake files often crash uploads."],["A small clear photo",0,"The normal case."],["A photo of a cat",0,"The normal case."]]}]},
+ cases:{name:"Choosing test cases",sc:[
+  {q:"Release is tomorrow. You can run 10 of 25 test cases. Which do you cut?",o:[["Cut rare screens, keep payment and login",1,"Protect what users need every day and what costs money if it breaks."],["Cut the last 15 on the list",0,"List order is not risk order."],["Cut anything that takes long",0,"Slow does not mean low risk."]]},
+  {q:"A small bug fix touched the cart. What do you retest?",o:[["Cart, checkout and anything sharing its code",1,"Test the fix and its neighbours."],["Only the line that changed",0,"Side effects will be missed."],["The whole app",0,"Too slow for the time you have."]]},
+  {q:"Two tests cover the same step. What do you do?",o:[["Keep the faster one for this release",1,"Same risk, less time."],["Run both",0,"Wastes time before a release."],["Delete both",0,"You lose cover."]]}]},
+ bug:{name:"Writing a clear bug report",sc:[
+  {q:"Which title helps a developer most?",o:[["Checkout fails with a coupon on mobile",1,"Says where, what and when."],["Bug in app",0,"Too vague."],["URGENT!!! Please fix",0,"Tells the reader nothing."]]},
+  {q:"What must the steps include?",o:[["Exact steps, data used and what you expected",1,"Anyone can repeat it."],["Only what you saw",0,"Missing the steps."],["A guess at the cause",0,"Add it last, if at all."]]},
+  {q:"A bug happens only sometimes. What do you add?",o:[["How often, and what was different",1,"Patterns help find the cause."],["Nothing, it is random",0,"There is almost always a pattern."],["Close the bug",0,"The bug is still there."]]}]}
+};
+var DAYS=["Mon","Tue","Wed","Thu","Fri"];
+var SAMPLE=[[4,4,4,3,1,1],[4,3,3,4,1,1],[4,4,3,2,0,1],[4,4,3,3,1,1],[3,3,1,3,0,1],[4,3,3,4,1,1],[3,3,3,3,1,1],[3,1,0,0,0,0]];
+var NARR=["Week 1 · Easy start: a 3-minute challenge, a first streak and a quick win.","Week 2 · Delivery pressure peaks: sprint pass, peer nudge and the first shout-out.","Week 3 · The risky week: a deeper 30-minute challenge and a career 1-to-1 with the manager.","Week 4 · Seen and counted: the manager confirms the skill was used, the certificate is signed and the log goes to the development plan."];
+var D=[],S={week:2,track:null,today:2,done:[true,true,false,false,false],streak:6,pass:false,answered:false,pick:null,last:4,showWk:4,thr:3,cover:true,nodip:true,timer:null,
+ log:[["Mon 09:12","P3","Choosing test cases","Correct"],["Mon 09:40","P5","Edge case spotting","Tried again"],["Tue 09:05","P3","Choosing test cases","Correct"]]};
+function load(){D=SAMPLE.map(function(r,i){return{n:"P"+(i+1),w:[r[0],r[1],r[2],r[3]],skill:!!r[4],rec:!!r[5]}});S.thr=3;S.cover=true;S.nodip=true;S.showWk=4}
+function clearAll(){D=D.map(function(p){return{n:p.n,w:[0,0,0,0],skill:false,rec:false}});S.cover=false;S.nodip=false;S.showWk=4}
+load();
+var $=function(i){return document.getElementById(i)};
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function act(p,w){return p.w[w]>=S.thr}
+function activeBy(){var r=[0,0,0,0];D.forEach(function(p){for(var w=0;w<4;w++)if(act(p,w))r[w]++});return r}
+function total(){var t=0;D.forEach(function(p){p.w.forEach(function(v){t+=v})});return t}
+function goal(){return Math.ceil(D.length*0.75)}
+
+/* ---- dashboard ---- */
+function inputs(){
+ var h='<thead><tr><th>Person</th><th class="c">Week 1</th><th class="c">Week 2</th><th class="c">Week 3</th><th class="c">Week 4</th><th class="c">Skill used at work</th><th class="c">Would recommend</th></tr></thead><tbody>';
+ D.forEach(function(p,i){h+='<tr><td><b>'+p.n+'</b></td>';
+  for(var w=0;w<4;w++)h+='<td class="c"><input class="num" type="number" min="0" max="5" id="in-'+i+'-'+w+'" data-i="'+i+'" data-w="'+w+'" value="'+p.w[w]+'" aria-label="'+p.n+' week '+(w+1)+' challenges"></td>';
+  h+='<td class="c"><input type="checkbox" data-sk="'+i+'" '+(p.skill?"checked":"")+' aria-label="'+p.n+' skill used"></td><td class="c"><input type="checkbox" data-rc="'+i+'" '+(p.rec?"checked":"")+' aria-label="'+p.n+' would recommend"></td></tr>'});
+ $("inp").innerHTML=h+'</tbody>';$("thr").value=String(S.thr);$("cover").checked=S.cover;$("nodip").checked=S.nodip;
+}
+function kpiTile(l,n,chipTxt,cls){return'<div class="kpi"><div class="note">'+l+'</div><div class="n">'+n+'</div><span class="chip '+(cls||"")+'">'+chipTxt+'</span></div>'}
+function chart(boxId,axisId,upto){
+ var a=activeBy(),N=Math.max(D.length,1),h="";
+ for(var w=0;w<4;w++){var show=w<upto;h+='<div class="col"><span>'+(show?a[w]:"")+'</span><i style="height:'+(show?(a[w]/N*150):0)+'px"></i></div>'}
+ $(boxId).innerHTML=h+'<div class="target" style="bottom:'+(goal()/N*150)+'px"><em>goal: '+goal()+'</em></div>';
+ $(axisId).innerHTML=["Week 1","Week 2","Week 3","Week 4"].map(function(w){return"<div>"+w+"</div>"}).join("");
+}
+function out(){
+ var a=activeBy(),upto=S.showWk,N=D.length,g=goal(),running=upto<4;
+ var wk=Math.max(upto,1)-1,sk=D.filter(function(p){return p.skill}).length,rc=D.filter(function(p){return p.rec}).length,t=total();
+ $("narr").innerHTML='<b>What the design does</b>'+(upto>0?NARR[wk]:"Press Play to start week 1.");
+ var cur=a[wk];
+ $("kpisD").innerHTML=kpiTile("Active in week "+(wk+1),cur+" of "+N,(wk==3?(cur>=g?"Goal met ("+g+")":"Below goal ("+g+")"):"Goal for week 4: "+g),wk==3?(cur>=g?"good":"warn"):"")
+  +kpiTile("Skill used at work",running?"…":sk,running?"confirmed in week 4":"confirmed by managers","")
+  +kpiTile("Would recommend",running?"…":rc+" of "+N,running?"asked in week 4":(rc>=g?"Goal met ("+g+")":"Below goal ("+g+")"),running?"":(rc>=g?"good":"warn"))
+  +kpiTile("Challenges auto-logged",t,"saved by the form, no uploads","");
+ chart("chartD","axisD",upto);
+ $("goalNote").textContent="Dashed line = goal of "+g+" of "+N+" still active in week 4 (3 in 4).";
+ var h='<thead><tr><th>Person</th><th class="c">W1</th><th class="c">W2</th><th class="c">W3</th><th class="c">W4</th><th class="c">W4 vs W3</th></tr></thead><tbody>';
+ D.forEach(function(p){h+='<tr><td><b>'+p.n+'</b></td>';
+  for(var w=0;w<4;w++){var v=p.w[w],shade=w<upto?Math.round(245-v/5*200):245;var show=w<upto;h+='<td class="c"><span class="heat" style="background:rgb('+shade+','+shade+','+shade+');color:'+(v>=3&&show?"#fff":"#141414")+'">'+(show?v:"")+'</span></td>'}
+  var d=p.w[3]-p.w[2];h+='<td class="c delta" style="color:'+(d>0?"var(--good)":d<0?"var(--bad)":"var(--g2)")+'">'+(running?"":(d>0?"+"+d:d==0?"same":d))+'</td></tr>'});
+ $("heat").innerHTML=h+'</tbody>';
+ var v=$("verdict");
+ if(running){v.className="verdict";v.innerHTML='<span class="t">Pilot running…</span><span class="note">Results appear after week 4.</span>';$("insight").textContent="";return}
+ var s=[[a[3]>=g,"At least "+g+" of "+N+" still active in week 4 ("+a[3]+")"],[S.nodip,"Managers say delivery was not hurt"],[rc>=g,"At least "+g+" of "+N+" would recommend it ("+rc+")"],[sk>=Math.ceil(N/2),"Skill seen at work for at least half the team ("+sk+")"]];
+ var ok=s.filter(function(x){return x[0]}).length;
+ v.className="verdict "+(t==0?"":ok==4?"pass":ok>=2?"part":"fail");
+ v.innerHTML='<span class="t">'+(t==0?"No data yet. Enter the pilot log above.":ok==4?"Pilot works: 4 of 4 signals met":ok+" of 4 signals met")+'</span><div class="sig" style="flex:1;min-width:260px">'+s.map(function(x){return'<div><span class="chip '+(x[0]?"good":"bad")+'">'+(x[0]?"Met":"Not met")+'</span>'+esc(x[1])+'</div>'}).join("")+'</div>';
+ var drop=0,at=-1;for(var i=0;i<3;i++){if(a[i]-a[i+1]>drop){drop=a[i]-a[i+1];at=i}}
+ var all5=t>0&&D.every(function(p){return p.w.every(function(x){return x==5})});
+ $("insight").textContent=(t==0?"":(drop>0?"Biggest drop: week "+(at+1)+" to week "+(at+2)+" ("+drop+" "+(drop==1?"person":"people")+"). ":"No one dropped out. ")+(S.cover?"Cover note is signed. ":"Cover note is not signed yet. ")+(all5?"Everyone finished everything: 100% completion would be suspicious, so check the questions are real.":"We read these as signs, not statistics: 8 people is a small test."));
+}
+
+/* ---- employee ---- */
+function weeks(){
+ var h="";for(var w=1;w<=4;w++)h+='<button class="wk" data-w="'+w+'" aria-pressed="'+(S.week===w)+'">Week '+w+'</button>';
+ $("weeks").innerHTML=h;
+ $("cover2").innerHTML='<b>Cover note</b><span>30 minutes a week are protected. You can move them, not cancel them.</span><span class="chip" style="margin-left:auto">Week '+S.week+'</span>';
+}
+function pick(){
+ var h='<h2>Monday pick: what helps you this week?</h2><div class="tracks">';
+ Object.keys(TRACKS).forEach(function(k){h+='<button class="opt" data-t="'+k+'" aria-pressed="'+(S.track===k)+'">'+TRACKS[k].name+'</button>'});
+ $("pick").innerHTML=h+'</div><p class="note">You choose, based on your own weak spots.</p>';
+}
+function today(){
+ var c=$("today");
+ if(!S.track){c.innerHTML='<h2>Today’s challenge</h2><p>Pick a track first. Your 3-minute scenario appears here.</p>';return}
+ var sc=TRACKS[S.track].sc[S.today%3];
+ var h='<h2>Today’s challenge · 3 min</h2><p class="q">'+esc(sc.q)+'</p><div class="tracks">';
+ sc.o.forEach(function(o,i){var cls="opt";if(S.answered){if(o[1])cls+=" right";else if(S.pick===i)cls+=" wrong"}
+  h+='<button class="'+cls+'" data-a="'+i+'"'+(S.answered?" disabled":"")+'>'+esc(o[0])+'</button>'});
+ h+='</div>';
+ if(S.answered){var o=sc.o[S.pick];h+='<div class="fb"><b>'+(o[1]?"Good call.":"Not this time.")+'</b> '+esc(o[2])+'<br><span class="chip good" style="margin-top:8px">Saved to your log automatically</span></div>'}
+ c.innerHTML=h;
+}
+function streak(){
+ var h='<h2>Your streak</h2><div style="display:flex;gap:14px;align-items:baseline"><div class="big">'+S.streak+'</div><div>days'+(S.pass?' <span class="chip warn">paused</span>':'')+'</div></div><div class="days">';
+ DAYS.forEach(function(d,i){h+='<div class="d"><div class="dot'+(S.done[i]?" on":"")+(i===S.today?" today":"")+'">'+(S.done[i]?"✓":"")+'</div>'+d+'</div>'});
+ h+='</div><button class="btn ghost" id="pass"'+(S.pass?" disabled":"")+'>'+(S.pass?"Sprint pass used":"Use my sprint pass")+'</button><p class="note">One pass per person. It pauses your streak in a crunch, it does not break it.</p>';
+ $("streak").innerHTML=h;
+}
+function weekly(){
+ var n=S.done.filter(Boolean).length;
+ $("weekly").innerHTML='<h2>Me vs last week</h2><div class="row"><span>This week</span><b>'+n+' challenges</b></div><div class="bar"><i style="width:'+Math.min(100,n/5*100)+'%"></i></div><div class="row"><span>Last week</span><b>'+S.last+' challenges</b></div><div class="bar light"><i style="width:'+(S.last/5*100)+'%"></i></div><p class="note">No ranking. You only compare with yourself.</p>'+(n>S.last?'<span class="chip good">Ahead of last week</span>':'<span class="chip">Keep going</span>');
+}
+function extra(){
+ var h="";
+ if(S.week===1)h='<h2>Week 1: quick win</h2><p>Your first challenge takes 3 minutes. Finish one today to start your streak.</p>';
+ if(S.week===2)h='<h2>Week 2: busy week support</h2><p>Release or quota week? Use your sprint pass. A teammate will nudge you, and your first shout-out is due in the team call.</p>';
+ if(S.week===3)h='<h2>Week 3: go deeper</h2><p><b>30-minute challenge:</b> review a real bug report from your own project and rewrite it so a new joiner could fix it. Then book a career 1-to-1 with your manager.</p>';
+ if(S.week===4)h='<h2>Week 4: your certificate</h2><div class="cert"><div class="note">Certificate of learning</div><div style="font-size:22px;font-weight:700;margin:6px 0">Sample employee</div><div>Completed the 4-week Learning Sprint</div><div class="note" style="margin-top:8px">Signed by manager and leader · added to your development plan</div></div>';
+ $("extra").innerHTML=h;
+}
+
+/* ---- manager and HR ---- */
+function team(){
+ var h='<thead><tr><th>Person</th><th class="c">Wk 1</th><th class="c">Wk 2</th><th class="c">Wk 3</th><th class="c">Wk 4</th></tr></thead><tbody>';
+ D.forEach(function(p){h+='<tr><td>'+p.n+'</td>';for(var w=0;w<4;w++)h+='<td class="c"><span class="cell '+(act(p,w)?"on":"")+'"></span></td>';h+='</tr>'});
+ $("team").innerHTML=h+'</tbody>';
+ var o="";D.forEach(function(p){o+='<option>'+p.n+'</option>'});var cur=$("who").value;$("who").innerHTML=o;if(cur)$("who").value=cur;
+ var a="";D.forEach(function(p,i){if(act(p,3))a+='<label style="display:flex;gap:10px;align-items:center"><input type="checkbox" data-sk2="'+i+'" '+(p.skill?"checked":"")+'> '+p.n+' used the skill on the job</label>'});
+ $("applied").innerHTML=a||'<span class="note">No one is active in week 4 yet.</span>';
+}
+function hr(){
+ var a=activeBy(),N=D.length,g=goal(),sk=D.filter(function(p){return p.skill}).length,rc=D.filter(function(p){return p.rec}).length;
+ $("kpisH").innerHTML=kpiTile("Active in week 4",a[3]+" of "+N,a[3]>=g?"Goal met ("+g+")":"Below goal ("+g+")",a[3]>=g?"good":"warn")+kpiTile("Skill used at work",sk,"confirmed by manager","")+kpiTile("Answers in auto-log",total()+S.log.length,"saved by the form","")+kpiTile("Would recommend",rc+" of "+N,"asked in week 4 form","");
+ $("sum").value="Monthly learning summary (sample data)\n\nActive each week: "+a.join(", ")+" of "+N+"\nWeek 4 goal ("+g+" of "+N+"): "+(a[3]>=g?"met":"not met")+"\nSkill used at work, confirmed by manager: "+sk+"\nWould recommend: "+rc+" of "+N+"\nChallenges logged: "+(total()+S.log.length)+"\n\nNext step: add completed learning to each person’s development plan.";
+ var t="";S.log.slice().reverse().forEach(function(r){t+='<tr><td>'+esc(r[0])+'</td><td>'+esc(r[1])+'</td><td>'+esc(r[2])+'</td><td>'+esc(r[3])+'</td></tr>'});
+ document.querySelector("#log tbody").innerHTML=t;
+}
+function refresh(){out();team();hr()}
+function renderAll(){inputs();weeks();pick();today();streak();weekly();extra();refresh()}
+
+function play(){
+ clearInterval(S.timer);S.showWk=0;out();var b=$("play");b.disabled=true;b.textContent="Playing…";
+ S.timer=setInterval(function(){S.showWk++;out();if(S.showWk>=4){clearInterval(S.timer);b.disabled=false;b.textContent="▶ Play 4 weeks"}},1800);
+}
+document.addEventListener("input",function(e){
+ var t=e.target;
+ if(t.dataset.i!==undefined){var v=Math.max(0,Math.min(5,parseInt(t.value,10)||0));D[+t.dataset.i].w[+t.dataset.w]=v;if(S.showWk<4){clearInterval(S.timer);S.showWk=4;$("play").disabled=false;$("play").textContent="▶ Play 4 weeks"}refresh();return}
+ if(t.id==="thr"){S.thr=+t.value;refresh();return}
+});
+document.addEventListener("change",function(e){
+ var t=e.target;
+ if(t.dataset.sk!==undefined){D[+t.dataset.sk].skill=t.checked;refresh();return}
+ if(t.dataset.rc!==undefined){D[+t.dataset.rc].rec=t.checked;refresh();return}
+ if(t.dataset.sk2!==undefined){D[+t.dataset.sk2].skill=t.checked;inputs();refresh();return}
+ if(t.id==="cover"){S.cover=t.checked;refresh();return}
+ if(t.id==="nodip"){S.nodip=t.checked;refresh();return}
+});
+document.addEventListener("click",function(e){
+ var t=e.target.closest("button");if(!t)return;
+ if(t.dataset.v){["dash","emp","mgr","hr"].forEach(function(v){$("v-"+v).hidden=v!==t.dataset.v;$("t-"+v).setAttribute("aria-selected",v===t.dataset.v)});refresh();return}
+ if(t.id==="play"){play();return}
+ if(t.id==="reset"){clearInterval(S.timer);load();$("play").disabled=false;$("play").textContent="▶ Play 4 weeks";inputs();refresh();return}
+ if(t.id==="clear"){clearInterval(S.timer);clearAll();$("play").disabled=false;$("play").textContent="▶ Play 4 weeks";inputs();refresh();return}
+ if(t.dataset.w){S.week=+t.dataset.w;weeks();extra();return}
+ if(t.dataset.t){S.track=t.dataset.t;S.answered=false;pick();today();return}
+ if(t.dataset.a!==undefined&&!S.answered){
+  S.pick=+t.dataset.a;S.answered=true;var o=TRACKS[S.track].sc[S.today%3].o[S.pick];
+  if(!S.done[S.today]){S.done[S.today]=true;if(!S.pass)S.streak++}
+  S.log.push(["Wed "+new Date().toTimeString().slice(0,5),"You",TRACKS[S.track].name,o[1]?"Correct":"Tried again"]);
+  today();streak();weekly();hr();return}
+ if(t.id==="pass"){S.pass=true;streak();return}
+ if(t.id==="shout"){var w=$("who").value,y=$("why").value.trim();$("shoutOut").hidden=false;$("shoutOut").textContent="Added: "+w+(y?" – "+y:"")+". Read it out in the next team call.";return}
+ if(t.id==="copy"){var m=$("copied");try{navigator.clipboard.writeText($("sum").value).then(function(){m.textContent="Copied"},function(){m.textContent="Select the text and copy it"})}catch(x){m.textContent="Select the text and copy it"}}
+});
+renderAll();
+})();
+</script>
+</body>
+</html>
